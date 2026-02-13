@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Soil trial economic comparison tool</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-title">Soil trial economic comparison tool</div>
+        <div class="brand-subtitle">Decision support for replicated trials and demonstrations</div>
+      </div>
+      <div class="header-actions">
+        <a class="link-button" href="technical-appendix.html" target="_blank" rel="noopener">How calculations work</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <nav class="tabs" aria-label="Sections" role="tablist">
+      <button class="tab active" data-tab="homeTab" id="tab-home" aria-controls="homeTab" aria-selected="true" role="tab">Home</button>
+      <button class="tab" data-tab="dataTab" id="tab-data" aria-controls="dataTab" aria-selected="false" role="tab">Data upload</button>
+      <button class="tab" data-tab="settingsTab" id="tab-settings" aria-controls="settingsTab" aria-selected="false" role="tab">Assumptions</button>
+      <button class="tab" data-tab="resultsTab" id="tab-results" aria-controls="resultsTab" aria-selected="false" role="tab">Results</button>
+      <button class="tab" data-tab="plotsTab" id="tab-plots" aria-controls="plotsTab" aria-selected="false" role="tab">Plots</button>
+      <button class="tab" data-tab="exportsTab" id="tab-exports" aria-controls="exportsTab" aria-selected="false" role="tab">Exports and AI</button>
+    </nav>
+
+    <!-- HOME -->
+    <section class="tab-panel active" id="homeTab" role="tabpanel" aria-labelledby="tab-home">
+      <div class="card">
+        <h1>Start here</h1>
+        <p class="lead">
+          This tool compares trial treatments against a control using benefit cost analysis and clear charts.
+          It is designed for replicated field trials and demonstrations where each treatment has multiple plots or repeats.
+        </p>
+
+        <div class="callout info">
+          <strong>Workflow</strong><br />
+          Download the template, fill in your plot rows, upload the file, check the validation messages, run the analysis, then export tables and a report.
+        </div>
+
+        <div class="grid two">
+          <div>
+            <h2>Minimum data needed</h2>
+            <ul class="checklist">
+              <li>At least one row marked as control</li>
+              <li>At least one treatment row that is not control</li>
+              <li>Yield per hectare (tonnes per hectare)</li>
+              <li>Total cost per hectare (dollars per hectare)</li>
+              <li>Treatment name to group repeats</li>
+            </ul>
+            <p class="small muted">
+              Better structured data gives better analysis. If some optional fields are missing, the tool still produces indicative results and highlights what to improve.
+            </p>
+          </div>
+
+          <div>
+            <h2>What happens with repeats</h2>
+            <p class="small">
+              If you have multiple rows per treatment (plots or replicates), the tool aggregates them and compares the average treatment against the average control.
+              If replicate IDs are provided, control baselines are calculated within replicate before averaging.
+            </p>
+
+            <div class="field-row">
+              <button id="btnLoadExample" class="btn secondary">Load example data</button>
+              <button id="btnResetAll" class="btn ghost">Reset to start</button>
+            </div>
+
+            <div class="card subtle">
+              <div id="homeSnapshot" class="snapshot">
+                <div class="snapshot-item">
+                  <div class="snapshot-label">Data loaded</div>
+                  <div class="snapshot-value" id="snapshotFile">Example data</div>
+                </div>
+                <div class="snapshot-item">
+                  <div class="snapshot-label">Rows</div>
+                  <div class="snapshot-value" id="snapshotRows">-</div>
+                </div>
+                <div class="snapshot-item">
+                  <div class="snapshot-label">Treatments</div>
+                  <div class="snapshot-value" id="snapshotTreatments">-</div>
+                </div>
+                <div class="snapshot-item">
+                  <div class="snapshot-label">Controls</div>
+                  <div class="snapshot-value" id="snapshotControls">-</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DATA UPLOAD -->
+    <section class="tab-panel" id="dataTab" role="tabpanel" aria-labelledby="tab-data">
+      <div class="grid two">
+        <section class="card">
+          <h1>Upload data</h1>
+          <p class="small muted">
+            Upload a TSV or CSV. The tool reads the first rows to check columns and common issues before you run the analysis.
+          </p>
+
+          <div class="field-group">
+            <label for="fileInput">
+              Select file
+              <span class="help" data-tooltip="Choose a TSV or CSV file. Each row should represent a plot or replicate for a treatment.">?</span>
+            </label>
+            <input id="fileInput" type="file" accept=".tsv,.csv,text/tab-separated-values,text/csv" />
+          </div>
+
+          <div class="field-row">
+            <button id="btnValidateLocal" class="btn secondary">Validate file locally</button>
+            <button id="btnUpload" class="btn primary">Upload and preview</button>
+          </div>
+
+          <div class="divider"></div>
+
+          <h2>Template</h2>
+          <p class="small muted">
+            Use the template to prepare your data offline. It uses canonical column names and supports unlimited rows.
+          </p>
+
+          <div class="field-row">
+            <button id="btnDownloadTemplateTsv" class="btn ghost">Download TSV template</button>
+            <button id="btnDownloadTemplateExcel" class="btn ghost">Download Excel template</button>
+          </div>
+
+          <div class="data-tips">
+            <div class="data-tips-title">Data tips</div>
+            <ul>
+              <li>Avoid merged header cells</li>
+              <li>Use one header row only</li>
+              <li>Remove $ signs, commas, and units from numbers</li>
+              <li>Keep treatment names consistent across rows</li>
+              <li>Mark at least one row as control using TRUE in <code>is_control</code></li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="card">
+          <h1>Preview your data</h1>
+          <p class="small muted">
+            After upload, you will see detected columns, row counts, treatments, and control rows. Issues are highlighted with suggested fixes.
+          </p>
+
+          <div id="previewPanel" class="preview-panel empty">
+            <div class="empty-state">Upload a file to see a preview here.</div>
+          </div>
+
+          <div class="divider"></div>
+
+          <h2>Fix my file</h2>
+          <p class="small muted">
+            If your file does not load cleanly, this assistant checks the first rows and suggests practical fixes. No data are sent anywhere.
+          </p>
+          <div id="fixPanel" class="fix-panel">
+            <div class="empty-state">Select a file, then validate.</div>
+          </div>
+
+          <div class="field-row">
+            <button id="btnDownloadCleaned" class="btn secondary" disabled>Download cleaned file</button>
+            <button id="btnAcceptMapping" class="btn primary" disabled>Accept mapping and load</button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="tab-panel" id="settingsTab" role="tabpanel" aria-labelledby="tab-settings">
+      <div class="grid two">
+        <section class="card">
+          <h1>Assumptions</h1>
+          <p class="small muted">
+            These settings apply to the uploaded data. They are shown in outputs and exports.
+          </p>
+
+          <div class="field-group">
+            <label for="pricePerTonne">
+              Grain price
+              <span class="help" data-tooltip="Average price received per tonne. Used to convert yield into revenue per hectare.">?</span>
+            </label>
+            <div class="input-with-unit">
+              <input id="pricePerTonne" type="number" min="0" step="1" value="500" />
+              <span class="unit-label">$/t</span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="years">
+              Analysis horizon
+              <span class="help" data-tooltip="Number of years to count costs and benefits.">?</span>
+            </label>
+            <div class="input-with-unit">
+              <input id="years" type="number" min="1" max="40" step="1" value="10" />
+              <span class="unit-label">years</span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="persistenceYears">
+              Years yield changes last
+              <span class="help" data-tooltip="If a treatment changes yield, this sets how many years that yield change persists.">?</span>
+            </label>
+            <div class="input-with-unit">
+              <input id="persistenceYears" type="number" min="1" max="40" step="1" value="10" />
+              <span class="unit-label">years</span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="discountRate">
+              Discount rate
+              <span class="help" data-tooltip="Discount rate used to convert future years into today’s dollars.">?</span>
+            </label>
+            <div class="input-with-unit">
+              <input id="discountRate" type="number" min="0" max="30" step="0.5" value="5" />
+              <span class="unit-label">%</span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="controlChoice">
+              Reference control
+              <span class="help" data-tooltip="The control baseline used for comparison. If multiple controls exist, you can pick which label to treat as the reference.">?</span>
+            </label>
+            <select id="controlChoice"></select>
+          </div>
+
+          <button id="applyScenario" class="btn primary">Apply settings</button>
+        </section>
+
+        <section class="card">
+          <h1>Assumptions used</h1>
+          <div id="assumptionsBox" class="assumptions-box"></div>
+
+          <div class="divider"></div>
+
+          <h2>Scenario coaching</h2>
+          <p class="small muted">
+            Answer a few questions and the tool will suggest settings and highlight missing data.
+          </p>
+
+          <div class="coach">
+            <div class="field-group">
+              <label for="coachControl">What is your control practice called?</label>
+              <input id="coachControl" type="text" placeholder="e.g. Business as usual" />
+            </div>
+
+            <div class="field-group">
+              <label for="coachHorizon">How many years should benefits be counted?</label>
+              <input id="coachHorizon" type="number" min="1" max="40" step="1" value="10" />
+            </div>
+
+            <div class="field-group">
+              <label for="coachUnits">Is yield measured in tonnes per hectare?</label>
+              <select id="coachUnits">
+                <option value="t">Yes, tonnes per hectare</option>
+                <option value="kg">No, kilograms per hectare</option>
+                <option value="unsure">Not sure</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="coachCosts">What costs do you have?</label>
+              <select id="coachCosts">
+                <option value="total">Total cost per hectare only</option>
+                <option value="establishment">Establishment plus annual costs</option>
+                <option value="unsure">Not sure</option>
+              </select>
+            </div>
+
+            <button id="btnCoachApply" class="btn secondary">Suggest settings</button>
+            <div id="coachOutput" class="coach-output small muted"></div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- RESULTS -->
+    <section class="tab-panel" id="resultsTab" role="tabpanel" aria-labelledby="tab-results">
+      <div class="card">
+        <div class="results-header">
+          <div>
+            <h1>Results</h1>
+            <div class="small muted" id="resultsStatus">Upload data, then run the analysis.</div>
+          </div>
+          <div class="results-actions">
+            <span id="indicativeBadge" class="badge" hidden>Indicative results</span>
+            <button id="btnRunAnalysis" class="btn primary">Run analysis</button>
+          </div>
+        </div>
+
+        <div id="dataReadiness" class="readiness"></div>
+
+        <div class="divider"></div>
+
+        <h2>Treatment leaderboard</h2>
+        <p class="small muted">
+          Treatments are ranked by net profit over time compared with the reference control. Repeat rows are aggregated.
+        </p>
+        <div id="leaderboard" class="leaderboard"></div>
+
+        <div class="divider"></div>
+
+        <h2>What this means</h2>
+        <div id="plainLanguageSummary" class="plain-summary"></div>
+        <div class="field-row">
+          <button id="btnExplainForFarmers" class="btn secondary">Explain results for farmers</button>
+          <button id="btnOpenChatgpt" class="btn ghost">Open in ChatGPT</button>
+          <button id="btnOpenCopilot" class="btn ghost">Open in Copilot</button>
+        </div>
+        <textarea id="explainPrompt" class="sr-only" aria-hidden="true"></textarea>
+
+        <div class="divider"></div>
+
+        <h2>Replication view</h2>
+        <p class="small muted">
+          This view lists the plot level values used to calculate treatment averages. Use it to spot data entry errors.
+        </p>
+        <div id="replicationTable" class="table-wrap"></div>
+
+        <div class="divider"></div>
+
+        <h2>Comparison table</h2>
+        <div id="comparisonTable" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- PLOTS -->
+    <section class="tab-panel" id="plotsTab" role="tabpanel" aria-labelledby="tab-plots">
+      <div class="card">
+        <h1>Plots</h1>
+        <p class="small muted">Charts update after you run the analysis. They compare average treatment results against the reference control.</p>
+
+        <div class="grid two">
+          <div>
+            <h2>Net profit difference</h2>
+            <canvas id="chartNetProfit" height="260" aria-label="Net profit difference chart" role="img"></canvas>
+            <div class="small muted" id="chartNote"></div>
+          </div>
+          <div>
+            <h2>Present value breakdown</h2>
+            <canvas id="chartPvBreakdown" height="260" aria-label="Present value breakdown chart" role="img"></canvas>
+            <div class="small muted" id="pvNote">Benefit and cost present values for the top treatments.</div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="grid two">
+          <div>
+            <h2>Yield and cost (average)</h2>
+            <canvas id="chartYieldCost" height="260" aria-label="Yield and cost scatter chart" role="img"></canvas>
+            <div class="small muted">Each point is a treatment average. Higher yield and lower cost sits toward the top-left.</div>
+          </div>
+          <div>
+            <h2>Replicate spread (yield)</h2>
+            <canvas id="chartYieldSpread" height="260" aria-label="Yield spread chart" role="img"></canvas>
+            <div class="small muted">Shows variability across plot rows within each treatment.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPORTS + AI -->
+    <section class="tab-panel" id="exportsTab" role="tabpanel" aria-labelledby="tab-exports">
+      <div class="grid two">
+        <section class="card">
+          <h1>Exports</h1>
+          <p class="small muted">
+            Downloads use the current uploaded data, settings, and results. An audit trail is included in each export.
+          </p>
+
+          <div class="field-group">
+            <button id="btnExportCleanedTsv" class="btn secondary" disabled>Download cleaned dataset (TSV)</button>
+            <p class="small muted">The cleaned dataset uses canonical column names and mapped headers.</p>
+          </div>
+
+          <div class="field-group">
+            <button id="btnExportSummaryCsv" class="btn secondary" disabled>Download treatment summary (CSV)</button>
+            <p class="small muted">Treatment means, differences vs control, and ranking.</p>
+          </div>
+
+          <div class="field-group">
+            <button id="btnExportComparisonCsv" class="btn secondary" disabled>Download comparison table (CSV)</button>
+            <p class="small muted">The indicators shown in the comparison table on the Results tab.</p>
+          </div>
+
+          <div class="field-group">
+            <button id="btnExportWord" class="btn primary" disabled>Download Word report</button>
+            <p class="small muted">Includes an executive summary, interpretations, and the full audit trail.</p>
+          </div>
+        </section>
+
+        <section class="card">
+          <h1>AI assistance</h1>
+          <p class="small muted">
+            Use AI to explain results or troubleshoot data files. This tool does not send data anywhere.
+            It prepares a prompt and copies it to your clipboard.
+          </p>
+
+          <div class="field-group">
+            <label for="aiBriefing">
+              AI prompt
+              <span class="help" data-tooltip="This text summarises settings, validation messages and results. Paste into ChatGPT or Copilot.">?</span>
+            </label>
+            <textarea id="aiBriefing" rows="10" readonly></textarea>
+          </div>
+
+          <div class="field-row">
+            <button id="btnCopyAiPrompt" class="btn secondary" disabled>Copy prompt</button>
+            <button id="btnOpenAiChatgpt" class="btn ghost" disabled>Open ChatGPT</button>
+            <button id="btnOpenAiCopilot" class="btn ghost" disabled>Open Copilot</button>
+          </div>
+
+          <div class="divider"></div>
+
+          <h2>Ask the tool</h2>
+          <p class="small muted">Ask a question like “Why is the leaderboard empty?”</p>
+          <div class="field-group">
+            <label for="askInput">Your question</label>
+            <input id="askInput" type="text" placeholder="Type a question" />
+          </div>
+          <button id="btnAsk" class="btn secondary">Answer using current state</button>
+          <div id="askOutput" class="ask-output"></div>
+        </section>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div>
+          <div class="footer-title">Soil trial economic comparison tool</div>
+          <div class="small muted">For extension and reporting. Results are indicative and should be interpreted with agronomic context.</div>
+        </div>
+        <div class="small muted" id="versionTag">Version 2.0.0</div>
+      </div>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

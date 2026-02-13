@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How calculations work</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-title">How calculations work</div>
+        <div class="brand-subtitle">Plain language explanation of what the tool does</div>
+      </div>
+      <div class="header-actions">
+        <a class="link-button" href="index.html">Back to tool</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <section class="card">
+      <h1>What the tool is comparing</h1>
+      <p class="lead">
+        The tool compares each treatment against a reference control. It uses yield and cost per hectare.
+        If you enter multiple rows for a treatment (for example, different plots), the tool averages them.
+      </p>
+
+      <div class="callout info">
+        <strong>Key idea</strong><br />
+        A treatment is attractive when the extra revenue from higher yield is larger than the extra cost, once both are counted over the analysis years.
+      </div>
+
+      <h2>Step 1: Find the control baseline</h2>
+      <p>
+        The tool looks at rows marked as control. If you provide replicate IDs, it calculates a control average within each replicate.
+        If replicate IDs are missing, it uses the overall average of all control rows.
+      </p>
+
+      <h2>Step 2: Calculate differences for each plot</h2>
+      <p>
+        For each treatment row, the tool calculates:
+      </p>
+      <ul>
+        <li><strong>Yield difference</strong> = treatment yield minus control yield (tonnes per hectare).</li>
+        <li><strong>Cost difference</strong> = treatment total cost minus control total cost (dollars per hectare).</li>
+      </ul>
+
+      <h2>Step 3: Convert yield into money</h2>
+      <p>
+        The tool converts yield difference into an annual revenue difference using the grain price you enter:
+      </p>
+      <div class="callout info">
+        Annual benefit difference ($/ha) = yield difference (t/ha) × grain price ($/t)
+      </div>
+
+      <h2>Step 4: Count years and discounting</h2>
+      <p>
+        Future years are worth slightly less than today. The tool uses your discount rate to convert future benefits and costs into today’s dollars.
+        It also lets you specify how many years the yield change lasts.
+      </p>
+
+      <h2>Step 5: Net profit over time</h2>
+      <p>
+        The tool calculates:
+      </p>
+      <ul>
+        <li><strong>Present value of benefits</strong>: annual benefit difference counted for the “Years yield changes last” setting.</li>
+        <li><strong>Present value of costs</strong>: annual cost difference counted for the “Analysis horizon” setting.</li>
+        <li><strong>Net profit over time</strong> = present value benefits minus present value costs.</li>
+      </ul>
+
+      <h2>How treatments are ranked</h2>
+      <p>
+        Each treatment is ranked by its average net profit over time across its rows. The leaderboard shows the top options first.
+      </p>
+
+      <h2>Common data mistakes</h2>
+      <ul>
+        <li>Yield entered in kg/ha instead of t/ha. If yield values are large (often above 50), convert by dividing by 1000.</li>
+        <li>Currency symbols or commas inside numbers. Remove symbols and commas.</li>
+        <li>No control marked as TRUE in the is_control column.</li>
+        <li>Treatment names not consistent across rows (spelling changes make separate groups).</li>
+      </ul>
+
+      <div class="callout warning">
+        <strong>Important</strong><br />
+        Results are indicative. Trial outcomes also depend on soil type, rainfall, timing, and management.
+        Use this tool alongside agronomic advice and local experience.
+      </div>
+    </section>
+  </main>
+</body>
+</html>
